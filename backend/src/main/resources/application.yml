@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: prime-phone-shop
+  datasource:
+    url: jdbc:postgresql://localhost:5433/prime-phone-shop
+    username: phoneshop
+    password: phoneshop
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
