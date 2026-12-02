@@ -1,6 +1,7 @@
 package com.phoneshop.backend.repository;
 
 import com.phoneshop.backend.entity.Product;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,4 +19,9 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
         """)
     Optional<Product> findWithVariantsBySlug(
             @Param("slug") String slug);
+    @EntityGraph(attributePaths = {"brand", "category"})
+    List<Product> findByActiveTrue();
+
+    @EntityGraph(attributePaths = {"brand", "category", "variants"})
+    Optional<Product> findWithDetailsById(Long id);
 }
