@@ -18,7 +18,7 @@ migration → entity → repository → DTO → mapper → service → controlle
 - [x] `application.yml` + app connects to PostgreSQL
 - [ ] Split config into `application-dev.yml` / `application-prod.yml` (env vars)
 - [x] Shared: `PageResponse<T>` (+ page size default 20, max 100)
-- [ ] Shared: `GlobalExceptionHandler`, `ResourceNotFoundException`
+- [x] Shared: `GlobalExceptionHandler`, `ResourceNotFoundException` (+ `ErrorResponseDto`; `ProductService` now throws `ResourceNotFoundException`) + `GlobalExceptionHandlerTest` (404, 400 + `fieldErrors`, malformed JSON, missing/wrong param, 405, 500 without leaking details)
 - [ ] Config: `CorsConfig`, `OpenApiConfig` (add springdoc)
 - [ ] `backend/Dockerfile`
 
@@ -34,7 +34,8 @@ migration → entity → repository → DTO → mapper → service → controlle
 - [x] Demo data via `DevSeeder` + `CatalogRepositoryTest`
 - [x] Move to `/api/v1/products`, add pagination (`PageResponse`) + search, return `ResponseEntity`
 - [x] Controller test: `ProductControllerTest` (200, paging, search, size cap, 404)
-- [ ] Service test: `ProductServiceTest`
+- [x] Service test: `ProductServiceTest` (list all / search with trim, page metadata, empty result, detail, 404)
+- [x] `CatalogRepositoryTest` uses test-only names/slugs/SKUs so it no longer clashes with `DevSeeder` data
 
 ## 3. Brand API – `/api/v1/brands`
 

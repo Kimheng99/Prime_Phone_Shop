@@ -26,18 +26,18 @@ class CatalogRepositoryTest {
 
     @Test
     void savesAndLoadsProductWithVariants() {
-        Brand apple = brandRepo.save(new Brand("Apple", "apple"));
-        apple.setLogoUrl("https://example.com/apple.png");
-        Category phones = categoryRepo.save(new Category("Smartphones", "smartphones"));
+        Brand apple = brandRepo.save(new Brand("Test Brand", "test-brand"));
+        apple.setLogoUrl("https://example.com/test-brand.png");
+        Category phones = categoryRepo.save(new Category("Test Category", "test-category"));
 
         Product p = new Product();
         p.setBrand(apple);
         p.setCategory(phones);
-        p.setName("iPhone 15");
-        p.setSlug("iphone-15");
+        p.setName("Test Phone");
+        p.setSlug("test-phone");
 
         ProductVariant v1 = new ProductVariant();
-        v1.setSku("IP15-128-BLK");
+        v1.setSku("TEST-128-BLK");
         v1.setColor("Black");
         v1.setStorageGb(128);
         v1.setRamGb(6);
@@ -46,7 +46,7 @@ class CatalogRepositoryTest {
         p.addVariant(v1);
 
         ProductVariant v2 = new ProductVariant();
-        v2.setSku("IP15-256-BLK");
+        v2.setSku("TEST-256-BLK");
         v2.setColor("Black");
         v2.setStorageGb(256);
         v2.setRamGb(6);
@@ -54,16 +54,16 @@ class CatalogRepositoryTest {
         p.addVariant(v2);
 
         ProductImage img = new ProductImage();
-        img.setUrl("https://example.com/iphone15.jpg");
+        img.setUrl("https://example.com/test-phone.jpg");
         img.setPrimary(true);
         p.addImage(img);
 
         productRepo.saveAndFlush(p);
 
-        Product found = productRepo.findWithVariantsBySlug("iphone-15").orElseThrow();
+        Product found = productRepo.findWithVariantsBySlug("test-phone").orElseThrow();
         assertEquals(2, found.getVariants().size());
         assertTrue(found.isActive());
         assertNotNull(found.getCreatedAt());
-        assertEquals(1, productRepo.findByBrandSlug("apple").size());
+        assertEquals(1, productRepo.findByBrandSlug("test-brand").size());
     }
 }

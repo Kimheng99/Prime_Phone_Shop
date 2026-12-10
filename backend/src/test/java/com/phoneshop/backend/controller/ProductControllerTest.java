@@ -3,6 +3,7 @@ package com.phoneshop.backend.controller;
 import com.phoneshop.backend.Service.ProductService;
 import com.phoneshop.backend.dto.PageResponse;
 import com.phoneshop.backend.dto.ProductSummaryDto;
+import com.phoneshop.backend.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,14 +11,13 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -96,15 +96,32 @@ class ProductControllerTest {
     @Test
     void detailReturns404WhenProductMissing() throws Exception {
         when(productService.getProduct(99L))
-                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Product not found: 99"));
+                .thenThrow(new ResourceNotFoundException("Product", 99L));
 
         mockMvc.perform(get("/api/v1/products/99"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.error").value("Not Found"))
+                .andExpect(jsonPath("$.message").value("Product with id 99 not found"))
+                .andExpect(jsonPath("$.path").value("/api/v1/products/99"))
+                .andExpect(jsonPath("$.timestamp").value(matchesPattern("\\d{4}-\\d{2}-\\d{2}T.*Z")))
+                .andExpect(jsonPath("$.fieldErrors").doesNotExist());
+    }
+
+    @Test
+    void detailReturns400WhenIdIsNotANumber() throws Exception {
+        mockMvc.perform(get("/api/v1/products/abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Invalid value 'abc' for parameter 'id'"))
+                .andExpect(jsonPath("$.path").value("/api/v1/products/abc"));
     }
 
     @Test
     void oldPathIsGone() throws Exception {
         mockMvc.perform(get("/products"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.path").value("/products"));
     }
 }
